@@ -28,4 +28,8 @@ public class Laptop extends Aset {
     }
 
     // TODO minggu 3: override getJenis(). Minggu 4: override hitungDenda(int).
+    @Override 
+    public long hitungDenda(int hariTerlambat) {
+        return dendaDasar (hariTerlambat, 2);
+    }
 }

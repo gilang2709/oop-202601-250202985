@@ -1,5 +1,6 @@
 package id.ac.upb.asetpinjam.model;
 
+import id.ac.upb.asetpinjam.config.Varian;
 import id.ac.upb.asetpinjam.kontrak.DapatDipinjam;
 
 /**
@@ -80,8 +81,22 @@ public class Aset implements DapatDipinjam {
         throw new UnsupportedOperationException("TODO minggu 3");
     }
 
-    /** TODO minggu 4: denda keterlambatan. Dioverride tiap subclass (aturan di docs/aturan-bisnis.md). */
+    /**
+     * Denda keterlambatan. Dioverride tiap subclass dengan multiplier jenisnya.
+     * Aset dasar tidak punya aturan denda sendiri (menjadi abstrak di minggu 5).
+     */
     public long hitungDenda(int hariTerlambat) {
-        throw new UnsupportedOperationException("TODO minggu 4");
+        throw new UnsupportedOperationException("Aset dasar tidak punya aturan denda; pakai subclass");
+    }
+
+    /**
+     * Pembantu bersama untuk subclass: hari x multiplier x tarif dasar varian.
+     * Hari negatif ditolak, 0 hari berarti denda 0.
+     */
+    protected static long dendaDasar(int hariTerlambat, int multiplier) {
+        if (hariTerlambat < 0) {
+            throw new IllegalArgumentException("hari terlambat tidak boleh negatif");
+        }
+        return (long) hariTerlambat * multiplier * Varian.aktif().dendaPerHari;
     }
 }
