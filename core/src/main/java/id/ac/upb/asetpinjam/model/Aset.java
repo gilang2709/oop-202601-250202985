@@ -12,7 +12,7 @@ import id.ac.upb.asetpinjam.kontrak.DapatDipinjam;
  * Minggu 5: isi bisaDipinjam() dan ubah menjadi class abstrak
  * (TestSupport.aset(...) di folder test menyesuaikan sendiri, lihat docs/minggu-05.md).
  */
-public class Aset implements DapatDipinjam {
+public abstract class Aset implements DapatDipinjam {
 
     private final String kode;
     private String nama;
@@ -70,24 +70,17 @@ public class Aset implements DapatDipinjam {
         return nilai;
     }
 
-    /** TODO minggu 5: true hanya jika status TERSEDIA dan kondisi bukan RUSAK_BERAT. */
+  /** TODO minggu 5: true hanya jika status TERSEDIA dan kondisi bukan RUSAK_BERAT. */
     @Override
     public boolean bisaDipinjam() {
-        throw new UnsupportedOperationException("TODO minggu 5");
+        return status == StatusAset.TERSEDIA && kondisi != Kondisi.RUSAK_BERAT;
     }
 
-    /** TODO minggu 3: dioverride tiap subclass agar mengembalikan jenis yang benar. */
-    public JenisAset getJenis() {
-        throw new UnsupportedOperationException("TODO minggu 3");
-    }
+    /** Jenis aset. Wajib diimplementasikan tiap subclass. */
+    public abstract JenisAset getJenis();
 
-    /**
-     * Denda keterlambatan. Dioverride tiap subclass dengan multiplier jenisnya.
-     * Aset dasar tidak punya aturan denda sendiri (menjadi abstrak di minggu 5).
-     */
-    public long hitungDenda(int hariTerlambat) {
-        throw new UnsupportedOperationException("Aset dasar tidak punya aturan denda; pakai subclass");
-    }
+    /** Denda keterlambatan. Wajib diimplementasikan tiap subclass dengan multiplier jenisnya. */
+    public abstract long hitungDenda(int hariTerlambat);
 
     /**
      * Pembantu bersama untuk subclass: hari x multiplier x tarif dasar varian.
