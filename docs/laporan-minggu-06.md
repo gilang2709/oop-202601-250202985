@@ -14,7 +14,7 @@ Memodelkan sistem Aset-Pinjam dengan Class Diagram dan Sequence Diagram, lalu me
 
 - Berkas di `docs/uml/`: `class-diagram`, `class-layanan`, `class-exception`, `sequence-pengajuan` (masing-masing `.puml`, `.png`, `.svg`) dan `solid.md`.
 - Tes `Minggu06DokumenTest` (3 tes): ![Tes minggu 6 hijau](image/minggu-06-tes-hijau.png)
-- Tautan commit: [TEMPEL TAUTAN COMMIT DI SINI]. Repositori: https://github.com/gilang2709/oop-202601-250202985
+- Tautan commit: https://github.com/gilang2709/oop-202601-250202985/commit/921f4f9 . Repositori: https://github.com/gilang2709/oop-202601-250202985
 
 ## 4. Keputusan dan asumsi
 
