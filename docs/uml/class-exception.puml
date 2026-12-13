@@ -1,0 +1,61 @@
+@startuml class-exception
+title Class Diagram Aset-Pinjam: hierarki exception (kondisi kode minggu 6)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+set separator none
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "java.lang" {
+  class RuntimeException
+}
+
+package "id.ac.upb.asetpinjam.exception" {
+  class AsetPinjamException {
+    +AsetPinjamException(pesan: String)
+    +AsetPinjamException(pesan: String, sebab: Throwable)
+  }
+  class DataAksesException {
+    +DataAksesException(pesan: String, sebab: Throwable)
+  }
+  class KuotaHabisException {
+    +KuotaHabisException()
+  }
+  class PeminjamanBentrokException {
+    +PeminjamanBentrokException()
+  }
+  class StatusTidakSahException {
+    +StatusTidakSahException()
+  }
+}
+
+package "id.ac.upb.asetpinjam.jadwal" {
+  class JadwalPeminjaman {
+    +ajukan(baru: Peminjaman): void
+  }
+}
+
+package "id.ac.upb.asetpinjam.model" {
+  class Peminjaman {
+    +ubahStatus(baru: StatusPeminjaman): void
+  }
+}
+
+package "id.ac.upb.asetpinjam.dao" {
+  class Koneksi {
+    +{static} baru(): Connection
+  }
+}
+
+AsetPinjamException --|> RuntimeException
+DataAksesException --|> AsetPinjamException
+KuotaHabisException --|> AsetPinjamException
+PeminjamanBentrokException --|> AsetPinjamException
+StatusTidakSahException --|> AsetPinjamException
+
+JadwalPeminjaman ..> PeminjamanBentrokException : <<throws>>
+JadwalPeminjaman ..> KuotaHabisException : <<throws>>
+Peminjaman ..> StatusTidakSahException : <<throws>>
+Koneksi ..> DataAksesException : <<throws>>
+@enduml

@@ -1,0 +1,90 @@
+@startuml class-layanan
+title Class Diagram Aset-Pinjam: denda, factory, dan akses data (kondisi kode minggu 6)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+set separator none
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "id.ac.upb.asetpinjam.kontrak" {
+  interface AturanDenda {
+    +hitung(aset: Aset, hariTerlambat: int): long
+  }
+}
+
+package "id.ac.upb.asetpinjam.model" {
+  abstract class Aset
+  class Peminjaman
+  enum JenisAset
+  enum StatusPeminjaman
+}
+
+package "id.ac.upb.asetpinjam.denda" {
+  class DendaFlat {
+    +hitung(aset: Aset, hariTerlambat: int): long
+  }
+  class DendaProgresif {
+    ~{static} BATAS_HARI_NORMAL: int
+    +hitung(aset: Aset, hariTerlambat: int): long
+  }
+  class LayananDenda {
+    +LayananDenda(aturan: AturanDenda)
+    +hitung(aset: Aset, hariTerlambat: int): long
+  }
+}
+
+package "id.ac.upb.asetpinjam.factory" {
+  class AsetFactory <<final>> {
+    -AsetFactory()
+    +{static} buat(jenis: JenisAset, kode: String, nama: String, atribut: String...): Aset
+  }
+}
+
+package "id.ac.upb.asetpinjam.dao" {
+  interface AsetDAO {
+    +simpan(aset: Aset): void
+    +cariByKode(kode: String): Optional<Aset>
+    +semua(): List<Aset>
+    +perbarui(aset: Aset): void
+    +hapus(kode: String): boolean
+  }
+  interface PeminjamanDAO {
+    +simpan(peminjaman: Peminjaman): void
+    +cariById(id: String): Optional<Peminjaman>
+    +perbaruiStatus(id: String, status: StatusPeminjaman): boolean
+  }
+  class JdbcAsetDAO {
+    -sumberKoneksi: Supplier<Connection>
+    +JdbcAsetDAO(sumberKoneksi: Supplier<Connection>)
+  }
+  class JdbcPeminjamanDAO {
+    -sumberKoneksi: Supplier<Connection>
+    -asetDao: AsetDAO
+    +JdbcPeminjamanDAO(sumberKoneksi: Supplier<Connection>, asetDao: AsetDAO)
+  }
+  class Koneksi <<final>> {
+    -Koneksi()
+    +{static} baru(): Connection
+  }
+}
+
+DendaFlat .up.|> AturanDenda
+DendaProgresif .up.|> AturanDenda
+AturanDenda ..> Aset : hitung(aset)
+LayananDenda ..> AturanDenda : konstruktor menerima
+LayananDenda ..> Aset : hitung(aset)
+AsetFactory ..> Aset : membuat
+AsetFactory ..> JenisAset
+
+JdbcAsetDAO .up.|> AsetDAO
+JdbcPeminjamanDAO .up.|> PeminjamanDAO
+JdbcPeminjamanDAO --> "1" AsetDAO : asetDao
+AsetDAO ..> Aset
+PeminjamanDAO ..> Peminjaman
+
+note bottom of LayananDenda
+  Field aturan baru ditambahkan minggu 10, jadi di sini
+  hanya digambar sebagai dependensi dari konstruktor.
+end note
+@enduml

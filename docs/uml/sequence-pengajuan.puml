@@ -1,0 +1,42 @@
+@startuml sequence-pengajuan
+title Sequence Diagram: pengajuan peminjaman (sukses, bentrok, dan kuota laptop habis)
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Peminjam" as P
+participant ":Peminjaman" as B
+participant ":JadwalPeminjaman" as J
+participant "aset:Aset" as A
+
+P -> B ** : new Peminjaman(id, peminjam, aset, mulai, selesai)
+activate B
+B --> P : Peminjaman berstatus DIAJUKAN
+deactivate B
+
+P -> J : ajukan(baru)
+activate J
+
+J -> J : bentrok(baru)
+note right of J
+  Hanya membandingkan peminjaman
+  pada aset yang sama.
+end note
+
+alt bentrok = true (skenario bentrok)
+  J --> P : throw PeminjamanBentrokException
+  note right of J : Jadwal tidak berubah.
+else bentrok = false
+  J -> B : getAset()
+  B --> J : aset
+  J -> A : getJenis()
+  A --> J : jenis
+
+  alt jenis = LAPTOP dan peminjam sudah memegang kuotaLaptop laptop aktif (DISETUJUI atau DIPINJAM)
+    J --> P : throw KuotaHabisException
+  else kuota masih ada, atau jenis bukan LAPTOP (skenario sukses)
+    J -> J : tambah(baru)
+    J --> P : selesai tanpa exception
+  end
+end
+deactivate J
+@enduml
