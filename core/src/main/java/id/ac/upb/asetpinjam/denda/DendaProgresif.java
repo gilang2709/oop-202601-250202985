@@ -3,21 +3,18 @@ package id.ac.upb.asetpinjam.denda;
 import id.ac.upb.asetpinjam.kontrak.AturanDenda;
 import id.ac.upb.asetpinjam.model.Aset;
 
-/**
- * Minggu 5: denda yang makin berat bila makin lama terlambat.
- *
- * <p>Rumus progresifnya KEPUTUSAN ANDA (catat di docs/asumsi.md). Syarat minimal yang diuji:
- * 0 hari = 0; tidak pernah lebih murah dari DendaFlat; tidak pernah turun saat hari bertambah.
- */
 public class DendaProgresif implements AturanDenda {
+
+    /** Jumlah hari yang masih dikenai tarif flat. */
+    static final int BATAS_HARI_NORMAL = 7;
 
     @Override
     public long hitung(Aset aset, int hariTerlambat) {
         if (aset == null) {
             throw new IllegalArgumentException("aset tidak boleh null");
         }
-        long flat = aset.hitungDenda(hariTerlambat);
-        int hariLewatBatas = Math.max(0, hariTerlambat);
+        long flat = aset.hitungDenda(hariTerlambat); // sekaligus menolak hari negatif
+        int hariLewatBatas = Math.max(0, hariTerlambat - BATAS_HARI_NORMAL);
         return flat + hariLewatBatas * aset.hitungDenda(1);
     }
 }
